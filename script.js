@@ -8,6 +8,17 @@
      ========================================= */
   const projects = [
     {
+      title: "IAM.D",
+      description:
+        "Действующий интернет-магазин белорусского бренда медицинской одежды с каталогом, корзиной, разделами новинок и акций, а также информацией о сети из 9 магазинов.",
+      tags: ["HTML", "CSS", "JavaScript", "E-commerce"],
+      url: "https://iamd.by/",
+      image: "assets/Screenshot_46.png",
+      alt: "Скриншот интернет-магазина медицинской одежды IAM.D",
+      featured: true,
+      badge: "Флагманский кейс · Live",
+    },
+    {
       title: "Lumera",
       description:
         "Корпоративный сайт с акцентом на визуальную подачу, понятную структуру услуг и быстрый сценарий обращения.",
@@ -62,6 +73,7 @@
      ========================================= */
   const track = document.getElementById("sliderTrack");
   const dotsContainer = document.getElementById("sliderDots");
+  const portfolioCount = document.getElementById("portfolioCount");
   const viewport = document.querySelector(".slider-viewport");
   const sliderShell = document.getElementById("portfolioSlider");
   const prevBtn = document.querySelector(".slider-arrow--prev");
@@ -78,7 +90,7 @@
   let touchStartY = 0;
   let isDragging = false;
 
-  const AUTOPLAY_DELAY = 3000;
+  const AUTOPLAY_DELAY = 5000;
   const RESUME_DELAY = 4000;
   const SWIPE_THRESHOLD = 50;
 
@@ -87,22 +99,50 @@
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
+  function formatProjectsCount(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    let word = "проектов";
+    if (mod10 === 1 && mod100 !== 11) {
+      word = "проект";
+    } else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      word = "проекта";
+    }
+    return `${String(count).padStart(2, "0")} ${word}`;
+  }
+
   /* =========================================
      RENDER SLIDES
      ========================================= */
   function renderSlides() {
+    if (portfolioCount) {
+      portfolioCount.textContent = formatProjectsCount(projects.length);
+    }
+
     // Render slides
     track.innerHTML = projects
-      .map(
-        (project, index) => `
+      .map((project, index) => {
+        const isFeatured = Boolean(project.featured);
+        const slideClass = isFeatured
+          ? "project-slide project-slide--featured"
+          : "project-slide";
+        const cardClass = isFeatured
+          ? "project-card project-card--featured"
+          : "project-card";
+        const badgeMarkup = isFeatured
+          ? `<span class="project-badge"><i aria-hidden="true"></i>${project.badge || "Флагманский кейс · Live"}</span>`
+          : "";
+
+        return `
         <article
-          class="project-slide"
+          class="${slideClass}"
+          id="slide-${index}"
           role="group"
           aria-roledescription="слайд"
           aria-label="${index + 1} из ${projects.length}"
           data-index="${index}"
         >
-          <div class="project-card">
+          <div class="${cardClass}">
             <div class="project-visual">
               <button
                 class="project-preview"
@@ -130,7 +170,10 @@
               </button>
             </div>
             <div class="project-info">
-              <span class="project-index">${String(index + 1).padStart(2, "0")} / ${String(projects.length).padStart(2, "0")}</span>
+              <div class="project-meta">
+                <span class="project-index">${String(index + 1).padStart(2, "0")} / ${String(projects.length).padStart(2, "0")}</span>
+                ${badgeMarkup}
+              </div>
               <h3>${project.title}</h3>
               <p class="project-description">${project.description}</p>
               <div class="project-tags" aria-label="Технологии проекта">
@@ -148,8 +191,8 @@
             </div>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     // Attach error handlers for images
